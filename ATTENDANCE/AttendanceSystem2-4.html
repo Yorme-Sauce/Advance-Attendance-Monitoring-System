@@ -1,0 +1,679 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+    <title>PTCI Attendace Monitoring System</title>
+    <link rel="stylesheet" href="style.css" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  </head>
+  <body>
+    <!-- AUTH -->
+    <div id="auth">
+      <div class="auth-box">
+        <div class="auth-logo">
+          <div class="sb-logo-icon">
+            <img
+              src="logo.webp"
+              style="width: 28px; height: 28px; object-fit: contain"
+            />
+          </div>
+          <h1>HUMAN TRAFFICKING SYSTEM</h1>
+          <p>Attendance Monitoring System</p>
+        </div>
+        <div class="auth-tabs">
+          <button class="auth-tab on" onclick="swAuth('login')">Sign In</button>
+          <button class="auth-tab" onclick="swAuth('signup')">Sign Up</button>
+        </div>
+
+        <!-- LOGIN -->
+        <div id="lform" class="aform on">
+          <label class="lbl">Username</label>
+          <input
+            class="inp"
+            id="lu"
+            placeholder="Enter username"
+            onkeydown="if (event.key === 'Enter') doLogin();"
+          />
+          <label class="lbl">Password</label>
+          <div class="pw-wrap">
+            <input
+              class="inp"
+              id="lp"
+              type="password"
+              placeholder="Enter password"
+              onkeydown="if (event.key === 'Enter') doLogin();"
+            />
+            <button
+              class="pw-toggle"
+              type="button"
+              onclick="togglePw('lp', this)"
+            >
+              👁️
+            </button>
+          </div>
+          <div class="err" id="lerr"></div>
+          <button class="btn-main" onclick="doLogin()">Sign In</button>
+        </div>
+
+        <!-- SIGNUP -->
+        <div id="sform" class="aform">
+          <label class="lbl">I am a...</label>
+          <div class="role-row">
+            <label class="role-pick"
+              ><input type="radio" name="srole" value="admin" />
+              <div class="role-pick-box"><em></em><b>Admin</b></div></label
+            >
+            <label class="role-pick"
+              ><input type="radio" name="srole" value="faculty" checked />
+              <div class="role-pick-box"><em></em><b>Faculty</b></div></label
+            >
+            <label class="role-pick"
+              ><input type="radio" name="srole" value="student" />
+              <div class="role-pick-box"><em></em><b>Student</b></div></label
+            >
+          </div>
+          <div class="fr">
+            <div>
+              <label class="lbl">Full Name</label
+              ><input class="inp" id="sn" placeholder="Your name" />
+            </div>
+            <div>
+              <label class="lbl">Username</label
+              ><input class="inp" id="su" placeholder="username" />
+            </div>
+          </div>
+          <div class="fr">
+            <div>
+              <label class="lbl">Password</label>
+              <div class="pw-wrap">
+                <input
+                  class="inp"
+                  id="sp"
+                  type="password"
+                  placeholder="Password"
+                /><button
+                  class="pw-toggle"
+                  type="button"
+                  onclick="togglePw('sp', this)"
+                >
+                  👁️
+                </button>
+              </div>
+            </div>
+            <div>
+              <label class="lbl">Confirm</label>
+              <div class="pw-wrap">
+                <input
+                  class="inp"
+                  id="sp2"
+                  type="password"
+                  placeholder="Confirm"
+                /><button
+                  class="pw-toggle"
+                  type="button"
+                  onclick="togglePw('sp2', this)"
+                >
+                  👁️
+                </button>
+              </div>
+            </div>
+          </div>
+          <div id="sid-wrap" style="display: none">
+            <label class="lbl">Student ID</label
+            ><input class="inp" id="sid" placeholder="e.g. 2021-001" />
+          </div>
+          <div class="err" id="serr"></div>
+          <button class="btn-main" onclick="doSignup()">
+            Create Account →
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- APP -->
+    <div id="app">
+      <aside id="sb">
+        <div id="sb-head">
+          <div id="sb-logo"><span></span><b>HUMAN TRAFFICKING SYSTEM</b></div>
+          <div id="sb-user">
+            <div class="av" id="sb-av"></div>
+            <div>
+              <div id="sb-uname"></div>
+              <div id="sb-urole"></div>
+            </div>
+          </div>
+        </div>
+        <nav id="sb-nav"></nav>
+        <div id="sb-foot">
+          <button class="btn-out" onclick="doLogout()">Sign Out</button>
+        </div>
+      </aside>
+
+      <div id="main">
+        <div id="topbar">
+          <div>
+            <div id="tb-title">Dashboard</div>
+            <div id="tb-date"></div>
+          </div>
+        </div>
+
+        <div id="pg-dashboard" class="pg"><div id="dash"></div></div>
+
+        <div id="pg-faculty" class="pg">
+          <div class="ph">
+            <div>
+              <div class="ptitle">Faculty</div>
+              <div class="psub">Manage faculty accounts</div>
+            </div>
+            <button class="btn btn-p" onclick="openUM('faculty')">
+              + Add Faculty
+            </button>
+          </div>
+          <div class="tw">
+            <table>
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Username</th>
+                  <th>Subjects</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="ftb"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="pg-students" class="pg">
+          <div class="ph">
+            <div>
+              <div class="ptitle">Students</div>
+              <div class="psub">Manage student accounts</div>
+            </div>
+            <button class="btn btn-p" onclick="openUM('student')">
+              + Add Student
+            </button>
+          </div>
+          <div class="tw">
+            <table>
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>ID</th>
+                  <th>Username</th>
+                  <th>Subjects</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="stb"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="pg-subjects" class="pg">
+          <div class="ph">
+            <div>
+              <div class="ptitle">Subjects</div>
+              <div class="psub">Manage all subjects</div>
+            </div>
+            <button class="btn btn-p" onclick="openSM()">+ Add Subject</button>
+          </div>
+          <div class="sg2" id="subgrid"></div>
+        </div>
+
+        <div id="pg-qr" class="pg">
+          <div class="ph">
+            <div>
+              <div class="ptitle">Generate QR</div>
+              <div class="psub">Create attendance QR codes</div>
+            </div>
+          </div>
+          <div
+            style="
+              display: grid;
+              grid-template-columns: 1fr 1fr;
+              gap: 16px;
+              align-items: start;
+            "
+          >
+            <div
+              style="
+                background: #fff;
+                border-radius: 16px;
+                border: 2px solid #e0e7ff;
+                padding: 18px;
+              "
+            >
+              <div
+                style="font-size: 15px; font-weight: 900; margin-bottom: 14px"
+              >
+                Settings
+              </div>
+              <label class="lbl">Subject</label>
+              <select class="inp" id="qr-sub" onchange="qrSubCh()">
+                <option value="">— Select —</option>
+              </select>
+              <div id="qr-stu-wrap" style="display: none">
+                <label class="lbl">For Student</label
+                ><select class="inp" id="qr-stu">
+                  <option value="">All Students</option>
+                </select>
+              </div>
+              <div
+                style="
+                  font-size: 12px;
+                  color: #94a3b8;
+                  font-weight: 600;
+                  margin-bottom: 12px;
+                "
+              >
+                <span id="qr-date"></span>
+              </div>
+              <button
+                class="btn btn-p"
+                style="width: 100%; justify-content: center"
+                onclick="genQR()"
+              >
+                Generate QR
+              </button>
+            </div>
+            <div
+              style="
+                background: #fff;
+                border-radius: 16px;
+                border: 2px solid #e0e7ff;
+                padding: 18px;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 12px;
+              "
+            >
+              <div
+                style="
+                  font-size: 15px;
+                  font-weight: 900;
+                  align-self: flex-start;
+                "
+              >
+                Preview
+              </div>
+              <div id="qr-prev">
+                <div
+                  style="
+                    color: #94a3b8;
+                    text-align: center;
+                    padding: 32px 16px;
+                    font-weight: 700;
+                  "
+                >
+                  Configure and generate
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="pg-scan" class="pg">
+          <div class="ph">
+            <div>
+              <div class="ptitle">Scan / Enter QR</div>
+              <div class="psub">Take attendance</div>
+            </div>
+          </div>
+          <div class="rbanner" id="rbanner"></div>
+          <div class="tabs">
+            <button class="tab on" onclick="swScan('manual')">Manual</button>
+            <button class="tab" onclick="swScan('cam')">Camera</button>
+          </div>
+          <div id="st-manual" style="max-width: 440px">
+            <div
+              style="
+                background: #fff;
+                border-radius: 16px;
+                border: 2px solid #e0e7ff;
+                padding: 18px;
+              "
+            >
+              <label class="lbl">Subject</label
+              ><select class="inp" id="ms" onchange="msCh()">
+                <option value="">— Select —</option>
+              </select>
+              <label class="lbl">Student</label
+              ><select class="inp" id="mst">
+                <option value="">— Select —</option>
+              </select>
+              <label class="lbl">Status</label>
+              <select class="inp" id="mstat">
+                <option value="present">Present</option>
+                <option value="absent">Absent</option>
+                <option value="late">Late</option>
+                <option value="excused">Excused</option>
+              </select>
+              <div
+                style="
+                  font-size: 12px;
+                  color: #94a3b8;
+                  font-weight: 600;
+                  margin-bottom: 12px;
+                "
+              >
+                <span id="ms-date"></span>
+              </div>
+              <button
+                class="btn btn-p"
+                style="width: 100%; justify-content: center"
+                onclick="subManual()"
+              >
+                Record Attendance
+              </button>
+            </div>
+          </div>
+          <div id="st-cam" style="display: none; max-width: 420px">
+            <div
+              style="
+                background: #fff;
+                border-radius: 16px;
+                border: 2px solid #e0e7ff;
+                padding: 18px;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 12px;
+              "
+            >
+              <div class="cambox" id="cambox">
+                <div
+                  style="text-align: center; color: #94a3b8; font-weight: 700"
+                >
+                  <div style="font-size: 40px"></div>
+                  Camera preview
+                </div>
+                <video id="camvid" playsinline muted></video>
+                <canvas id="camcan"></canvas>
+                <div class="scan-line" id="scanline"></div>
+              </div>
+              <div style="display: flex; gap: 8px">
+                <button
+                  class="btn btn-p"
+                  id="btn-startcam"
+                  onclick="startCam()"
+                >
+                  ▶ Start Camera
+                </button>
+                <button
+                  class="btn btn-d"
+                  id="btn-stopcam"
+                  onclick="stopCam()"
+                  style="display: none"
+                >
+                  ■ Stop
+                </button>
+              </div>
+              <p
+                style="
+                  font-size: 12px;
+                  color: #94a3b8;
+                  font-weight: 600;
+                  text-align: center;
+                "
+              >
+                Point at an AttendQR code. Camera permission required.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div id="pg-attendance" class="pg">
+          <div class="ph">
+            <div><div class="ptitle">Attendance Records</div></div>
+          </div>
+          <div
+            style="
+              display: flex;
+              gap: 8px;
+              flex-wrap: wrap;
+              margin-bottom: 14px;
+            "
+          >
+            <select
+              class="inp"
+              id="af-sub"
+              onchange="renderAtt()"
+              style="flex: 1; min-width: 140px; max-width: 200px; margin: 0"
+            >
+              <option value="">All Subjects</option>
+            </select>
+            <input
+              type="date"
+              class="inp"
+              id="af-date"
+              onchange="renderAtt()"
+              style="flex: 1; min-width: 140px; max-width: 180px; margin: 0"
+            />
+            <select
+              class="inp"
+              id="af-stat"
+              onchange="renderAtt()"
+              style="flex: 1; min-width: 120px; max-width: 160px; margin: 0"
+            >
+              <option value="">All Status</option>
+              <option value="present">Present</option>
+              <option value="absent">Absent</option>
+              <option value="late">Late</option>
+              <option value="excused">Excused</option>
+            </select>
+            <button class="btn btn-o" onclick="clrAtt()">Clear</button>
+          </div>
+          <div class="tw">
+            <table>
+              <thead>
+                <tr id="att-head"></tr>
+              </thead>
+              <tbody id="att-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="pg-reports" class="pg">
+          <div class="ph">
+            <div>
+              <div class="ptitle">Reports</div>
+              <div class="psub">Export attendance data</div>
+            </div>
+            <div style="display: flex; gap: 8px">
+              <button class="btn btn-o btn-sm" onclick="expCSV()">⬇ CSV</button>
+              <button class="btn btn-o btn-sm" onclick="expXLSX()">
+                ⬇ Excel
+              </button>
+              <button class="btn btn-o btn-sm" onclick="expJSON()">
+                ⬇ JSON
+              </button>
+            </div>
+          </div>
+          <div
+            style="
+              display: flex;
+              gap: 8px;
+              flex-wrap: wrap;
+              margin-bottom: 14px;
+            "
+          >
+            <select
+              class="inp"
+              id="rf-sub"
+              onchange="renderRep()"
+              style="flex: 1; min-width: 140px; max-width: 200px; margin: 0"
+            >
+              <option value="">All Subjects</option>
+            </select>
+            <select
+              class="inp"
+              id="rf-stu"
+              onchange="renderRep()"
+              style="flex: 1; min-width: 140px; max-width: 200px; margin: 0"
+            >
+              <option value="">All Students</option>
+            </select>
+            <input
+              type="date"
+              class="inp"
+              id="rf-from"
+              onchange="renderRep()"
+              style="flex: 1; min-width: 130px; max-width: 160px; margin: 0"
+            />
+            <input
+              type="date"
+              class="inp"
+              id="rf-to"
+              onchange="renderRep()"
+              style="flex: 1; min-width: 130px; max-width: 160px; margin: 0"
+            />
+            <button class="btn btn-o" onclick="clrRep()">Clear</button>
+          </div>
+          <div class="tw">
+            <table>
+              <thead>
+                <tr>
+                  <th>Student</th>
+                  <th>ID</th>
+                  <th>Present</th>
+                  <th>Absent</th>
+                  <th>Late</th>
+                  <th>Excused</th>
+                  <th>Total</th>
+                  <th>Rate</th>
+                </tr>
+              </thead>
+              <tbody id="rep-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="pg-profile" class="pg"><div id="prof-content"></div></div>
+      </div>
+    </div>
+
+    <!-- MODALS -->
+    <div
+      class="ov"
+      id="ov-user"
+      onclick="if (event.target === this) closeOv('ov-user');"
+    >
+      <div class="modal">
+        <div class="mh">
+          <div class="mt" id="um-title">Add User</div>
+          <button class="mc" onclick="closeOv('ov-user')">×</button>
+        </div>
+        <div class="mb">
+          <input type="hidden" id="um-id" /><input type="hidden" id="um-role" />
+          <div class="fr">
+            <div class="fg">
+              <label class="lbl">Full Name</label
+              ><input class="inp" id="um-name" placeholder="Full name" />
+            </div>
+            <div class="fg">
+              <label class="lbl">Username</label
+              ><input class="inp" id="um-user" placeholder="username" />
+            </div>
+          </div>
+          <div class="fr">
+            <div class="fg">
+              <label class="lbl">Password</label>
+              <div class="pw-wrap">
+                <input
+                  class="inp"
+                  id="um-pass"
+                  type="password"
+                  placeholder="Password"
+                /><button
+                  class="pw-toggle"
+                  type="button"
+                  onclick="togglePw('um-pass', this)"
+                >
+                  👁️
+                </button>
+              </div>
+            </div>
+            <div class="fg" id="um-sid-wrap" style="display: none">
+              <label class="lbl">Student ID</label
+              ><input class="inp" id="um-sid" placeholder="2021-001" />
+            </div>
+          </div>
+          <div class="fg" id="um-subs-wrap" style="display: none">
+            <label class="lbl">Enrolled Subjects</label>
+            <div class="chips" id="um-subs"></div>
+          </div>
+        </div>
+        <div class="mf">
+          <button class="btn btn-p" onclick="saveUser()">Save</button
+          ><button class="btn btn-o" onclick="closeOv('ov-user')">
+            Cancel
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div
+      class="ov"
+      id="ov-sub"
+      onclick="if (event.target === this) closeOv('ov-sub');"
+    >
+      <div class="modal">
+        <div class="mh">
+          <div class="mt" id="sm-title">Add Subject</div>
+          <button class="mc" onclick="closeOv('ov-sub')">×</button>
+        </div>
+        <div class="mb">
+          <input type="hidden" id="sm-id" />
+          <div class="fr">
+            <div class="fg">
+              <label class="lbl">Code</label
+              ><input class="inp" id="sm-code" placeholder="CS101" />
+            </div>
+            <div class="fg">
+              <label class="lbl">Subject Name</label
+              ><input class="inp" id="sm-name" placeholder="Full name" />
+            </div>
+          </div>
+          <div class="fr">
+            <div class="fg">
+              <label class="lbl">Room</label
+              ><input class="inp" id="sm-room" placeholder="Room 201" />
+            </div>
+            <div class="fg">
+              <label class="lbl">Schedule</label
+              ><input
+                class="inp"
+                id="sm-sched"
+                placeholder="MWF 8:00–9:00 AM"
+              />
+            </div>
+          </div>
+          <div class="fg">
+            <label class="lbl">Faculty</label
+            ><select class="inp" id="sm-fac">
+              <option value="">— Unassigned —</option>
+            </select>
+          </div>
+        </div>
+        <div class="mf">
+          <button class="btn btn-p" onclick="saveSub()">Save</button
+          ><button class="btn btn-o" onclick="closeOv('ov-sub')">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toasts"></div>
+
+    <script src="script.js"></script>
+  </body>
+</html>
